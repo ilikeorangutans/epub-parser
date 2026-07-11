@@ -2,8 +2,9 @@ package epub_v3
 
 import (
 	"encoding/xml"
-	"github.com/mathieu-keller/epub-parser/v2/model"
 	"strings"
+
+	"github.com/mathieu-keller/epub-parser/v2/model"
 )
 
 func getMetadata(metaData map[string]map[string]Meta, id string, metaDataKey string) string {
@@ -136,8 +137,14 @@ func ParseOpf(book *model.Book) error {
 	identifiers := make([]model.Identifier, len(*opf.Metadata.Identifier))
 	for i, identifier := range *opf.Metadata.Identifier {
 		parts := strings.Split(identifier.Text, ":")
-		scheme := parts[0]
-		id := parts[1]
+		var scheme string
+		var id string
+		if len(parts) == 2 {
+			scheme = parts[0]
+			id = parts[1]
+		} else {
+			id = parts[0]
+		}
 		identifiers[i] = model.Identifier{
 			Id:     id,
 			Scheme: scheme,
@@ -153,12 +160,24 @@ func ParseOpf(book *model.Book) error {
 
 	book.Metadata.Titles = getTitles(*opf.Metadata.Title, *metaMap)
 	book.Metadata.Languages = getLanguages(*opf.Metadata.Language)
+	if opf.Metadata.Creator != nil {
 	book.Metadata.Creators = getCreators(*opf.Metadata.Creator, *metaMap)
-	book.Metadata.Contributors = getCreators(*opf.Metadata.Contributor, *metaMap)
-	book.Metadata.Publishers = getDefaultAttributes(*opf.Metadata.Publisher)
-	book.Metadata.Subjects = getDefaultAttributes(*opf.Metadata.Subject)
-	book.Metadata.Descriptions = getDefaultAttributes(*opf.Metadata.Description)
-	book.Metadata.Dates = getDates(*opf.Metadata.Date)
+}
+	if opf.Metadata.Contributor != nil {
+		book.Metadata.Contributors = getCreators(*opf.Metadata.Contributor, *metaMap)
+	}
+	if opf.Metadata.Publisher != nil {
+		book.Metadata.Publishers = getDefaultAttributes(*opf.Metadata.Publisher)
+	}
+	if opf.Metadata.Subject != nil {
+		book.Metadata.Subjects = getDefaultAttributes(*opf.Metadata.Subject)
+	}
+	if opf.Metadata.Description != nil {
+		book.Metadata.Descriptions = getDefaultAttributes(*opf.Metadata.Description)
+	}
+	if opf.Metadata.Date != nil {
+		book.Metadata.Dates = getDates(*opf.Metadata.Date)
+	}
 	return err
 }
 

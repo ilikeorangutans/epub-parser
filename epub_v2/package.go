@@ -2,6 +2,7 @@ package epub_v2
 
 import (
 	"encoding/xml"
+
 	"github.com/mathieu-keller/epub-parser/v2/model"
 )
 
@@ -96,12 +97,24 @@ func ParseOpf(book *model.Book) error {
 
 	book.Metadata.Titles = getTitles(*opf.Metadata.Title)
 	book.Metadata.Languages = getLanguages(*opf.Metadata.Language)
+	if opf.Metadata.Creator != nil {
 	book.Metadata.Creators = getCreators(*opf.Metadata.Creator)
-	book.Metadata.Contributors = getCreators(*opf.Metadata.Contributor)
-	book.Metadata.Publishers = getDefaultAttributes(*opf.Metadata.Publisher)
-	book.Metadata.Subjects = getDefaultAttributes(*opf.Metadata.Subject)
-	book.Metadata.Descriptions = getDefaultAttributes(*opf.Metadata.Description)
-	book.Metadata.Dates = getDate(*opf.Metadata.Date)
+}
+	if opf.Metadata.Contributor != nil {
+		book.Metadata.Contributors = getCreators(*opf.Metadata.Contributor)
+	}
+	if opf.Metadata.Publisher != nil {
+		book.Metadata.Publishers = getDefaultAttributes(*opf.Metadata.Publisher)
+	}
+	if opf.Metadata.Subject != nil {
+		book.Metadata.Subjects = getDefaultAttributes(*opf.Metadata.Subject)
+	}
+	if opf.Metadata.Description != nil {
+		book.Metadata.Descriptions = getDefaultAttributes(*opf.Metadata.Description)
+	}
+	if opf.Metadata.Date != nil {
+		book.Metadata.Dates = getDate(*opf.Metadata.Date)
+	}
 
 	return err
 }
